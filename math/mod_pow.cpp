@@ -1,14 +1,14 @@
+// a^b % m in O(log b), for b >= 0 and 1 <= m <= 10^18. Negative a is allowed.
+#include <bits/stdc++.h>
+using namespace std;
 
-lli bigmod(lli a, lli b, lli m)//a^b%m
-{
-    lli gg = a%m;
-    lli ret = 1;
-    while(b){
-        if(b%2){
-            ret = (ret*gg) % m;
-        }
-        gg = (gg*gg) % m;
-        b/=2;
-    }
-    return ret;
+long long bigmod(long long a, long long b, long long m){
+	long long gg = (a%m + m) % m;
+	long long ret = 1%m;
+	while(b){
+		if(b%2) ret = (__int128)ret*gg % m;
+		gg = (__int128)gg*gg % m;
+		b /= 2;
+	}
+	return ret;
 }

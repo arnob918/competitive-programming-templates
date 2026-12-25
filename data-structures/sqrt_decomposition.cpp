@@ -1,106 +1,83 @@
+// Sqrt decomposition with lazy blocks. This example supports adding to a range
+// and summing a range, each in O(sqrt n).
+// Usage: sqrtDecomposition s; s.init(values); positions are 1..n.
+// For another problem, change semiupdate, fullupdate, semiquery and fullquery.
+#include <bits/stdc++.h>
+using namespace std;
+
+typedef long long ll;
+
 struct sqrtDecomposition
 {
-    static const int sz = 320;//sz = sqrt(N);
-    int numberofblocks;
-    
-    struct node
+	static const int sz = 320; // about sqrt(n)
+
+	struct node
 	{
 		int L, R;
-		bool islazy = false;	
-		ll lazyval=0;
-		//extra data needed for different problems
-		
-		void ini(int l, int r)
-		{
-			for(int i=l; i<=r; i++){
-				//...initialize as need 
-			}
-			L=l, R=r;
-		}
-		void semiupdate(int l, int r, ll val){
-			if(l>r) return;
-			if(islazy){
-				for(int i=L; i<=R; i++){
-					//...distribute lazy to everyone
-				}
-				islazy = 0;
-				lazyval = 0;
-			}
-			for(int i=l; i<=r; i++){
-				//...do it manually
-			}
-		}
-		void fullupdate(ll val){
-			if(islazy){
-				//...only update lazyval
-			}
-			else{
-				for(int i=L; i<=R; i++){
-					//...everyone are not equal, make them equal
-				}
-				islazy = 1;
-				//update lazyval
-			}
-		}
-		void update(int l, int r, ll val){
-			if(l<=L && r>=R) fullupdate(val);
-			else semiupdate(max(l, L), min(r, R), val);
-		}
-		ll semiquery(int l, int r){
-			if(l>r) return 0;
-			if(islazy){
-				for(int i=L; i<=R; i++){
-					//...distribute lazy to everyone
-				}
-				islazy = 0;
-				lazyval = 0;
-			}
-			ll ret = 0;
-			for(int i=l; i<=r; i++){
-				//...take one by one
-			}
-			return ret;
-		}
-		ll fullquery(){
-			//return stored value;
-			
-		}
-		ll query(int l, int r){
-			if(l<=L && r>=R) return fullquery();
-			else return semiquery(max(l, L), min(r, R));
-		}
+		ll sum = 0;     // total of the block, including lazyval
+		ll lazyval = 0; // added to every element, not yet written to val
 	};
-	
+
+	vector<ll> val;
 	vector<node> blocks;
-	
-	void init(int n){
-		numberofblocks = (n+sz-1)/sz;
-		int curL = 1, curR = sz;
-		blocks.resize(numberofblocks+5);
-		for(int i=1; i<=numberofblocks; i++){
-			curR = min(n, curR);
-			blocks[i].ini(curL, curR);
-			curL += sz;
-			curR += sz;
-		}
+
+	void pushdown(node &b){
+		if(b.lazyval == 0) return;
+		for(int i=b.L; i<=b.R; i++) val[i] += b.lazyval;
+		b.lazyval = 0;
 	}
-	
-	void update(int l, int r, ll val){
-		int left = (l-1)/sz+1;
-		int right = (r-1)/sz+1;
-		for(int i=left; i<=right; i++){
-			blocks[i].update(l, r, val);
-		}
+
+	void semiupdate(node &b, int l, int r, ll x){
+		pushdown(b);
+		for(int i=l; i<=r; i++) val[i] += x;
+		b.sum += x*(r-l+1);
 	}
-	
-	ll query(int l, int r){
-		int left = (l-1)/sz+1;
-		int right = (r-1)/sz+1;
+
+	void fullupdate(node &b, ll x){
+		b.lazyval += x;
+		b.sum += x*(b.R-b.L+1);
+	}
+
+	ll semiquery(node &b, int l, int r){
+		pushdown(b);
 		ll ret = 0;
-		for(int i=left; i<=right; i++){
-			ret += blocks[i].query(l, r);
+		for(int i=l; i<=r; i++) ret += val[i];
+		return ret;
+	}
+
+	ll fullquery(node &b){
+		return b.sum;
+	}
+
+	void init(const vector<ll> &values){
+		int n = values.size();
+		val.assign(n+1, 0);
+		blocks.assign((n+sz-1)/sz, node());
+		for(int i=0; i<(int)blocks.size(); i++){
+			blocks[i].L = i*sz+1;
+			blocks[i].R = min(n, (i+1)*sz);
+		}
+		for(int i=1; i<=n; i++){
+			val[i] = values[i-1];
+			blocks[(i-1)/sz].sum += val[i];
+		}
+	}
+
+	void update(int l, int r, ll x){
+		for(int i=(l-1)/sz; i<=(r-1)/sz; i++){
+			node &b = blocks[i];
+			if(l<=b.L && r>=b.R) fullupdate(b, x);
+			else semiupdate(b, max(l, b.L), min(r, b.R), x);
+		}
+	}
+
+	ll query(int l, int r){
+		ll ret = 0;
+		for(int i=(l-1)/sz; i<=(r-1)/sz; i++){
+			node &b = blocks[i];
+			if(l<=b.L && r>=b.R) ret += fullquery(b);
+			else ret += semiquery(b, max(l, b.L), min(r, b.R));
 		}
 		return ret;
 	}
-	
 };

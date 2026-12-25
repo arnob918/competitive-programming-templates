@@ -1,5 +1,13 @@
-#define N 200200
-#define LN 20
+// Lowest common ancestor with binary lifting. Build O(n log n), query O(log n).
+// Usage: set n, fill adj (nodes are 1..n, root is 1), call build_lca(), then
+// lca(u, v). The distance is dis[u] + dis[v] - 2 * dis[lca(u, v)].
+#include <bits/stdc++.h>
+using namespace std;
+
+const int N = 200200; // max nodes + 1
+const int LN = 20;     // 2^LN must be greater than N
+int n;
+vector<int> adj[N];
 int table[N][LN];
 vector<int> dis;
 vector<int> par(N);
@@ -14,7 +22,7 @@ vector<int> bfs(int x)
     while(!qu.empty()){
         int u = qu.front();
         qu.pop();
-        for(int i=0; i<adj[u].size(); i++){
+        for(int i=0; i<(int)adj[u].size(); i++){
             int v = adj[u][i];
 
             if(d[v] == -1){
@@ -27,7 +35,7 @@ vector<int> bfs(int x)
     return d;
 }
 
-void sptb()
+void build_lca()
 {
     par[1] = -1;
     dis = bfs(1);

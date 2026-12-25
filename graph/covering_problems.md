@@ -1,22 +1,19 @@
-Maximum Independent Set(Bipartite):
-    -Largest set of nodes which do not have any edge between them.
-    -sol: V-(MaxMatching)
-    
-Minimum Vertex Cover(Bipartite):
-    -Smallest set of nodes to cover all the edges
-    -sol: MaxMatching
-    
-Minimum Edge Cover(General graph):
-    -Smallest set of edges to cover all the nodes
-    -sol: V-(MaxMatching) (if edge cover exists, does not exit for isolated nodes)
-    
-Minimum Path Cover(Vertex disjoint) DAG:
-    -Minimum number of vertex disjoint paths that visit all the nodes
-    -sol: make a bipartite graph using same nodes in two sides, one side is "from" other is "to", add edges from "from" to "to", then ans
-          is V-(MaxMatching)
-    
-Minimum Path Cover(Vertex Not Disjoint) General graph:
-    -Minimum number of paths that visit all the nodes
-    -sol: consider cycles as nodes then it will become a path cover problem with vertex disjoint on DAG
-    
-          
+# Covering problems and matching
+
+`M` is the size of the maximum matching and `V` is the number of nodes.
+
+| Problem | Graph | Answer |
+|---|---|---|
+| **Maximum independent set**: most nodes with no edge between them | Bipartite | `V - M` |
+| **Minimum vertex cover**: fewest nodes that touch every edge | Bipartite | `M` |
+| **Minimum edge cover**: fewest edges that touch every node | Any graph without isolated nodes | `V - M` |
+| **Minimum path cover, vertex-disjoint**: fewest paths that visit every node once | DAG | `V - M` on the split graph |
+| **Minimum path cover, paths may share nodes** | Any directed graph | See below |
+
+**Split graph:** make two copies of every node, "from" on the left and "to" on
+the right. For each edge `u -> v`, connect "from `u`" to "to `v`".
+
+**Paths that may share nodes:**
+1. Compress each strongly connected component into one node, which gives a DAG.
+2. Take the transitive closure: add `u -> v` whenever `v` can be reached from `u`.
+3. Solve the vertex-disjoint version on the result.

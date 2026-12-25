@@ -1,3 +1,9 @@
+// Matrix with modular +, -, * and power. Multiply O(n^3), power O(n^3 log b).
+// Usage: mat<long long> m(rows, cols); set m.m[i][j]; then (m ^ b).m[i][j].
+// Entries should be in [0, mod). Power needs a square matrix.
+#include <bits/stdc++.h>
+using namespace std;
+
 long long int mod = 1e9+7;
 
 template<typename T>
@@ -5,7 +11,7 @@ class mat{
 public:
 	int r, c;
 	vector<vector<T> > m;
-	mat(int rr=0, int cc=0){ //be sure to call te constructor to set r and c(must!!!!?? very important)
+	mat(int rr=0, int cc=0){
 		m.resize(rr);
 		for(auto &v: m){
 			v.resize(cc);

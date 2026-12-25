@@ -1,3 +1,11 @@
+// Integer points: cross and dot products, segment intersection, convex hull.
+// Exact for coordinates up to 10^9 in absolute value. Hull O(n log n).
+// Credit: convexhull() is adapted from cp-algorithms (CC BY-SA 4.0),
+// https://cp-algorithms.com/geometry/convex-hull.html
+// segment_intersection() follows the well-known GeeksforGeeks version.
+#include <bits/stdc++.h>
+using namespace std;
+
 struct point{
     long long int x, y;
     point(){}
@@ -42,7 +50,7 @@ bool onSegment(point p, point q, point r)
  
 int orientation(point p, point q, point r)
 {
-    int val = (q.y - p.y) * (r.x - q.x) -
+    long long val = (q.y - p.y) * (r.x - q.x) -
               (q.x - p.x) * (r.y - q.y);
  
     if (val == 0) return 0;
@@ -50,6 +58,7 @@ int orientation(point p, point q, point r)
     return (val > 0)? 1: 2;
 }
  
+// True if the segments share at least one point, including touching ends.
 bool segment_intersection(point p1, point q1, point p2, point q2)
 {
     int o1 = orientation(p1, q1, p2);
@@ -71,11 +80,13 @@ bool segment_intersection(point p1, point q1, point p2, point q2)
     return false; 
 }
 
+// Replaces a with its hull in clockwise order, without points inside an edge.
 void convexhull(vector<point>& a) {
-    if (a.size() == 1)
+    sort(a.begin(), a.end());
+    a.erase(unique(a.begin(), a.end()), a.end());
+    if (a.size() <= 1)
         return;
 
-    sort(a.begin(), a.end());
     point p1 = a[0], p2 = a.back();
     vector<point> up, down;
     up.push_back(p1);

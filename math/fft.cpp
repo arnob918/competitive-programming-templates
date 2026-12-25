@@ -1,8 +1,18 @@
+// Polynomial multiplication with FFT. O(n log n).
+// Results are rounded from double, so very large coefficients lose accuracy.
+// See tests/fft.cpp for sizes that are checked.
+// Credit: fft() and multiply() are adapted from cp-algorithms (CC BY-SA 4.0),
+// https://cp-algorithms.com/algebra/fft.html
+#include <bits/stdc++.h>
+using namespace std;
+
+const double PI = acos(-1.0);
+
 template<typename float_t>
 struct mycomplex {
 	float_t x, y;
 
-	mycomplex<float_t>(float_t _x = 0, float_t _y = 0) : x(_x), y(_y) {}
+	mycomplex(float_t _x = 0, float_t _y = 0) : x(_x), y(_y) {}
 
 	float_t real() const { return x; }
 	float_t imag() const { return y; }
@@ -67,36 +77,39 @@ void fft(vector<cd> & a, bool invert) {
             z=1/z;
             x = x*z;
         }
-           // x /= n;
     }
 }
 
-void multiply (const vector<bool> & a, const vector<bool> & b, vector<bool> & res) {//change all the bool to your type needed
-    vector<cd> fa (a.begin(), a.end()),  fb (b.begin(), b.end());
-    size_t n = 1;
-    while (n < max (a.size(), b.size()))  n <<= 1;
-    n <<= 1;
-    fa.resize (n),  fb.resize (n);
+vector<long long> multiply(const vector<long long> &a, const vector<long long> &b) {
+    if (a.empty() || b.empty()) return {};
+    vector<cd> fa(a.begin(), a.end()), fb(b.begin(), b.end());
+    size_t need = a.size() + b.size() - 1, n = 1;
+    while (n < need) n <<= 1;
+    fa.resize(n), fb.resize(n);
 
-    fft (fa, false),  fft (fb, false);
-    for (size_t i=0; i<n; ++i)
-        fa[i] =fa[i] * fb[i];
-    fft (fa, true);
+    fft(fa, false), fft(fb, false);
+    for (size_t i = 0; i < n; ++i)
+        fa[i] = fa[i] * fb[i];
+    fft(fa, true);
 
-    res.resize (n);
-    for (size_t i=0; i<n; ++i)
-        res[i] = round(fa[i].real());
+    vector<long long> res(need);
+    for (size_t i = 0; i < need; ++i)
+        res[i] = llround(fa[i].real());
+    return res;
 }
 
-void pow(const vector<bool> &a, vector<bool> &res, long long int k){
-	vector<bool> po=a;
-	res.resize(1);
-	res[0] = 1;
-	while(k){
-		if(k&1){
-			multiply(po, res, res);
-		}
-		multiply(po, po, po);
-		k/=2;
-	}
+// a[i] says whether an item of size i exists. In the result, r[s] says whether
+// exactly k items, with repeats allowed, can add up to s.
+vector<long long> k_item_sums(vector<long long> a, long long k) {
+    auto clamp01 = [](vector<long long> v) {
+        for (auto &x : v) x = x != 0;
+        return v;
+    };
+    vector<long long> res = {1};
+    while (k) {
+        if (k & 1) res = clamp01(multiply(a, res));
+        k /= 2;
+        if (k) a = clamp01(multiply(a, a));
+    }
+    return res;
 }
