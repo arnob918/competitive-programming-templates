@@ -1,5 +1,11 @@
+// Signed big integers in base 10^9, with Karatsuba multiplication and long division.
+// Supports + - * / %, comparisons, ^ (power), gcd, lcm and stream input/output.
+// Division rounds towards zero, the same as int.
+// Credit: a widely shared Codeforces template; the parts marked <arpa> are by Arpa.
+#include <bits/stdc++.h>
+using namespace std;
+
 typedef long long ll;
-const int maxn = 1e2 + 14, lg = 15;
 
 /*
   ######################################################################

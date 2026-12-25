@@ -1,3 +1,9 @@
+// Dinic's maximum flow. O(V^2 * E), and O(E * sqrt(V)) on unit graphs such as
+// bipartite matching.
+// Usage: Dinic d(n); d.addEdge(u, v, cap); d.maxFlow(s, t);   nodes are 0..n-1
+#include <bits/stdc++.h>
+using namespace std;
+
 struct Dinic
 {
     struct Edge
@@ -45,7 +51,7 @@ struct Dinic
     long long int dfs(int u,int T,long long int flow = -1)
     {
         if(u==T|| flow==0) return flow;
-        for(int &i = pt[u];i<adj[u].size();i++)
+        for(int &i = pt[u];i<(int)adj[u].size();i++)
         {
             Edge &e = edge[adj[u][i]];
             Edge &oe = edge[adj[u][i]^1];
@@ -78,5 +84,3 @@ struct Dinic
     }
 
 };
-
-//call Dinic di(nubmer of nodes);
